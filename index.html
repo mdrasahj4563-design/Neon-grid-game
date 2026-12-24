@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Grid — Reflex Puzzle</title>
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --card-bg: #111827;
+            --accent: #00e5ff;
+            --accent-2: #ff3d71;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #00e676;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #131c31 0%, var(--bg-dark) 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+        }
+
+        header {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: rgba(17, 24, 39, 0.75);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        .brand {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, var(--accent), #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 5px 10px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-pill span {
+            color: var(--accent);
+        }
+
+        main {
+            width: 100%;
+            max-width: 420px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin: 16px 0;
+        }
+
+        .status-panel {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .status-box {
+            text-align: center;
+        }
+
+        .status-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .timer-bar-wrap {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            transition: width 0.1s linear;
+        }
+
+        .grid-board {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 12px;
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        .tile {
+            border-radius: 14px;
+            cursor: pointer;
+            transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .tile:active {
+            transform: scale(0.92);
+        }
+
+        .controls {
+            width: 100%;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.12s ease, opacity 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #0091ea);
+            color: #03101d;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .message-banner {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-align: center;
+            min-height: 20px;
+        }
+
+        footer {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            padding: 8px 4px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 12px;
+        }
+
+        .footer-links button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.78rem;
+            text-decoration: underline;
+        }
+
+        .footer-links button:hover {
+            color: var(--accent);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px;
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal-card h3 {
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .modal-card p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">NEON GRID</div>
+        <div class="stats-bar">
+            <div class="stat-pill">Best: <span id="bestScore">0</span></div>
+            <button class="stat-pill" id="soundToggle" style="color:#f8fafc; cursor:pointer;">🔊</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="status-panel">
+            <div class="status-box">
+                <div class="status-label">Score</div>
+                <div class="status-value" id="scoreVal">0</div>
+            </div>
+            <div class="status-box">
+                <div class="status-label">Level</div>
+                <div class="status-value" id="levelVal">1</div>
+            </div>
+            <div class="status-box">
+                <div class="status-label">Lives</div>
+                <div class="status-value" id="livesVal">❤️❤️❤️</div>
+            </div>
+        </div>
+
+        <div class="timer-bar-wrap">
+            <div class="timer-bar" id="timerBar"></div>
+        </div>
+
+        <div class="message-banner" id="msgBanner">Find the slightly different colored tile!</div>
+
+        <div class="grid-board" id="gridBoard"></div>
+
+        <div class="controls">
+            <button class="btn btn-primary" id="startBtn">Start Game</button>
+            <button class="btn btn-secondary" id="howBtn">How to Play</button>
+        </div>
+    </main>
+
+    <footer>
+        <span>© 2026 Neon Grid</span>
+        <div class="footer-links">
+            <button id="aboutBtn">About</button>
+            <button id="privacyBtn">Privacy</button>
+        </div>
+    </footer>
+
+    <!-- Info Modal -->
+    <div class="modal" id="infoModal">
+        <div class="modal-card">
+            <h3 id="modalTitle">Title</h3>
+            <p id="modalBody">Content</p>
+            <button class="btn btn-primary" id="closeModalBtn" style="width:100%;">Close</button>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div class="modal" id="gameOverModal">
+        <div class="modal-card">
+            <h3>Game Over</h3>
+            <p>Your final score: <strong id="finalScore" style="color:#00e5ff; font-size:1.1rem;">0</strong><br>Level reached: <strong id="finalLevel" style="color:#00e676;">1</strong></p>
+            <button class="btn btn-primary" id="restartBtn" style="width:100%;">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const gridBoard = document.getElementById('gridBoard');
+        const scoreVal = document.getElementById('scoreVal');
+        const levelVal = document.getElementById('levelVal');
+        const livesVal = document.getElementById('livesVal');
+        const bestScoreEl = document.getElementById('bestScore');
+        const timerBar = document.getElementById('timerBar');
+        const msgBanner = document.getElementById('msgBanner');
+        const startBtn = document.getElementById('startBtn');
+        const soundToggle = document.getElementById('soundToggle');
+
+        const infoModal = document.getElementById('infoModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+        const gameOverModal = document.getElementById('gameOverModal');
+        const finalScore = document.getElementById('finalScore');
+        const finalLevel = document.getElementById('finalLevel');
+
+        let score = 0;
+        let level = 1;
+        let lives = 3;
+        let bestScore = parseInt(localStorage.getItem('neonGridBest') || '0', 10);
+        let isPlaying = false;
+        let soundOn = true;
+        let timeLeft = 100;
+        let timerInterval = null;
+        let audioCtx = null;
+
+        bestScoreEl.textContent = bestScore;
+
+        function playTone(freq, duration, type = 'sine') {
+            if (!soundOn) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        soundToggle.addEventListener('click', () => {
+            soundOn = !soundOn;
+            soundToggle.textContent = soundOn ? '🔊' : '🔇';
+        });
+
+        function updateHUD() {
+            scoreVal.textContent = score;
+            levelVal.textContent = level;
+            livesVal.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('neonGridBest', String(bestScore));
+                bestScoreEl.textContent = bestScore;
+            }
+        }
+
+        function getGridSize(lvl) {
+            if (lvl < 3) return 2;
+            if (lvl < 7) return 3;
+            if (lvl < 14) return 4;
+            return 5;
+        }
+
+        function renderRound() {
+            const size = getGridSize(level);
+            gridBoard.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+            gridBoard.innerHTML = '';
+
+            const totalTiles = size * size;
+            const targetIndex = Math.floor(Math.random() * totalTiles);
+
+            const hue = Math.floor(Math.random() * 360);
+            const sat = 65 + Math.floor(Math.random() * 20);
+            const light = 42 + Math.floor(Math.random() * 14);
+            // Difficulty tightens gently with level
+            const diff = Math.max(5, 24 - Math.floor(level * 1.1));
+            const targetLight = light + (Math.random() > 0.5 ? diff : -diff);
+
+            const baseColor = `hsl(${hue}, ${sat}%, ${light}%)`;
+            const targetColor = `hsl(${hue}, ${sat}%, ${targetLight}%)`;
+
+            for (let i = 0; i < totalTiles; i++) {
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.style.backgroundColor = i === targetIndex ? targetColor : baseColor;
+                tile.addEventListener('click', () => handleTileClick(i === targetIndex));
+                gridBoard.appendChild(tile);
+            }
+
+            resetTimer();
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 100;
+            timerBar.style.width = '100%';
+            const drainRate = Math.min(2.2, 0.75 + level * 0.08);
+            timerInterval = setInterval(() => {
+                if (!isPlaying) return;
+                timeLeft -= drainRate;
+                timerBar.style.width = Math.max(0, timeLeft) + '%';
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    loseLife("Time's up!");
+                }
+            }, 100);
+        }
+
+        function handleTileClick(isCorrect) {
+            if (!isPlaying) return;
+            if (isCorrect) {
+                playTone(587.33, 0.12, 'triangle');
+                score += 10 * level;
+                level++;
+                msgBanner.textContent = 'Nice catch! Keep going.';
+                updateHUD();
+                renderRound();
+            } else {
+                loseLife('Wrong tile!');
+            }
+        }
+
+        function loseLife(reason) {
+            playTone(180, 0.25, 'sawtooth');
+            lives--;
+            msgBanner.textContent = reason;
+            updateHUD();
+            if (lives <= 0) {
+                endGame();
+            } else {
+                renderRound();
+            }
+        }
+
+        function startGame() {
+            score = 0;
+            level = 1;
+            lives = 3;
+            isPlaying = true;
+            startBtn.textContent = 'Restart';
+            msgBanner.textContent = 'Spot the unique shade!';
+            gameOverModal.classList.remove('active');
+            updateHUD();
+            renderRound();
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(timerInterval);
+            finalScore.textContent = score;
+            finalLevel.textContent = level;
+            gameOverModal.classList.add('active');
+        }
+
+        startBtn.addEventListener('click', startGame);
+        document.getElementById('restartBtn').addEventListener('click', startGame);
+
+        function openModal(title, body) {
+            modalTitle.textContent = title;
+            modalBody.textContent = body;
+            infoModal.classList.add('active');
+        }
+
+        document.getElementById('howBtn').addEventListener('click', () => {
+            openModal('How to Play', 'Look closely at the grid and tap the one tile that has a slightly different shade before the timer bar runs out. You have 3 lives. As you level up, the grid grows and the shades get closer!');
+        });
+
+        document.getElementById('aboutBtn').addEventListener('click', () => {
+            openModal('About Neon Grid', 'Neon Grid is a lightweight visual reflex puzzle game built with pure HTML, CSS, and JavaScript. All scores are virtual and stored locally on your device.');
+        });
+
+        document.getElementById('privacyBtn').addEventListener('click', () => {
+            openModal('Privacy Policy', 'Neon Grid does not collect, store, or transmit any personal information. Your high score is saved locally in your browser using localStorage.');
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            infoModal.classList.remove('active');
+        });
+
+        // Initial preview board
+        renderRound();
+        clearInterval(timerInterval);
+    </script>
+</body>
+</html>
